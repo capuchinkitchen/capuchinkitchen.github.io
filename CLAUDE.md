@@ -32,5 +32,6 @@ http://localhost:8000/resources/.
   staging, stashing, restoring, merging, pulling or pushing. I handle all
   version control manually.
 - Read-only commands such as `git status`, `git diff` and `git log` are fine.
-- Work happens on a branch, not `main`. I create and switch branches myself, so
-  if the checkout is on `main`, tell me before editing and let me switch.
+- While we're prototyping, most work happens directly on `main`. Pushing `main`
+  makes the changes live on the public site, so finish the phone and desktop
+  checks before telling me a change is ready.
