@@ -116,14 +116,14 @@ page("/resources/", "Welcome", f"""<img class="photo" src="/assets/img/friars.jp
 <div class="intro">
   <h1>Welcome</h1>
   <p>We are the Capuchin Family Kitchen, a ministry of the <a href="https://shrinesf.org/">National Shrine of St. Francis of Assisi</a>.</p>
-  <p>This website contains information about the faith that moves us, how to join us, and resources to meet basic needs in and around the San Francisco Bay Area.</p>
+  <p>This website contains information about resources to meet basic needs in the San Francisco Bay Area.</p>
 </div>
 <div class="tiles two">
   {tile("/resources/sf/", "San Francisco", "Recovery · Housing · Meals")}
   {tile("/resources/oak/", "Oakland", "Resources coming soon")}
 </div>""")
 
-page("/resources/sf/", "Free Resources in San Francisco", f"""<div class="intro"><h1>Free Resources in San Francisco</h1></div>
+page("/resources/sf/", "Free Resources in San Francisco", f"""<div class="intro"><h1>Free Resources in San&nbsp;Francisco</h1></div>
 <div class="tiles">
   {tile("/resources/recovery/", "Recovery")}
   {tile("/resources/housing/", "Housing")}
