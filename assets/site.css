@@ -1,4 +1,47 @@
 /* Capuchin Family Kitchen — wireframe stylesheet (mobile first) */
+/* Fonts, stored in assets/fonts. The "latin-ext" files hold less common accented
+   letters; browsers download them only when a page uses one. */
+@font-face {
+  font-family: "Bitter"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url("fonts/bitter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Bitter"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url("fonts/bitter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Bitter"; font-weight: 700; font-style: italic; font-display: swap;
+  src: url("fonts/bitter-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Bitter"; font-weight: 700; font-style: italic; font-display: swap;
+  src: url("fonts/bitter-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Source Sans 3"; font-weight: 400 700; font-style: normal; font-display: swap;
+  src: url("fonts/source-sans-3-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Source Sans 3"; font-weight: 400 700; font-style: normal; font-display: swap;
+  src: url("fonts/source-sans-3-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Source Sans 3"; font-weight: 400 700; font-style: italic; font-display: swap;
+  src: url("fonts/source-sans-3-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Source Sans 3"; font-weight: 400 700; font-style: italic; font-display: swap;
+  src: url("fonts/source-sans-3-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   --maroon: #5E2F27;   /* food truck */
   --ink: #2B1E18;      /* habit brown */
@@ -7,9 +50,13 @@
   --body: #4A3B32;
   --line: #DCCFBD;
   --tan: #EFE5D6;
+  --tan-edge: #D3C2AA;
+  --tan-hover: #E6D8C3;
   --dashed: #A8977F;
   --on-maroon-soft: #EAD8CF;
   --col: 760px;
+  --font-heading: Bitter, Georgia, serif;
+  --font-text: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -18,7 +65,7 @@ body {
   margin: 0;
   background: var(--cream);
   color: var(--ink);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-text);
   font-size: 18px;
   line-height: 1.5;
   display: flex;
@@ -29,7 +76,11 @@ a { color: var(--ink); }
 a:hover { color: var(--maroon); }
 img { max-width: 100%; }
 h1, h2, p { margin: 0; }
+.keep { display: inline-block; } /* a phrase that moves to the next line as one unit */
+h1, h2, .tile-title, .mass-title { font-family: var(--font-heading); }
 
+/* Individual prayers may grow wider than the other pages */
+.wide { --col: 1000px; }
 .wrap { width: 100%; max-width: var(--col); margin: 0 auto; padding: 0 16px; }
 
 /* Header */
@@ -47,26 +98,37 @@ h1, h2, p { margin: 0; }
 main { flex: 1; padding: 12px 0 32px; }
 main .wrap { display: flex; flex-direction: column; gap: 20px; }
 
-.breadcrumb { font-size: 15px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; }
-.breadcrumb [aria-current] { color: var(--ink); }
+/* Back button with the page hierarchy beside it */
+.page-nav { display: flex; align-items: center; gap: 14px; }
+.back-button { width: 48px; height: 48px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--maroon); }
+.trail { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; font-size: 18px; line-height: 1.3; color: var(--muted); }
+.trail .here { font-weight: 700; color: var(--ink); }
 
 .intro { display: flex; flex-direction: column; gap: 10px; }
 .intro h1 { font-size: 28px; line-height: 1.2; }
 .intro p { color: var(--body); }
 .photo { display: block; width: 100%; height: auto; border-radius: 12px; }
 
+/* Shared look of the tan buttons */
+.tile, .back-button {
+  background: var(--tan); border: 1px solid var(--tan-edge); border-radius: 12px; text-decoration: none;
+  box-shadow: 0 2px 4px rgba(43,30,24,.14);
+}
+.tile:hover, .back-button:hover { border-color: var(--maroon); background: var(--tan-hover); }
+.tile:active, .back-button:active { box-shadow: none; } /* looks pressed in while tapped */
+
 /* Tile buttons */
 .tiles { display: flex; flex-direction: column; gap: 12px; }
 .tile {
   min-height: 72px; padding: 14px 16px;
-  border: 2px solid var(--ink); border-radius: 12px; text-decoration: none;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
 }
-.tile:hover { border-color: var(--maroon); background: #fff; }
 .tile-text { display: flex; flex-direction: column; gap: 4px; }
 .tile-title { font-size: 20px; font-weight: 700; line-height: 1.25; }
 .tile-sub { font-size: 15px; color: var(--muted); }
-.chev { flex-shrink: 0; }
+.chev { flex-shrink: 0; color: var(--maroon); }
+.tiles.centered .tile { position: relative; justify-content: center; text-align: center; padding-left: 44px; padding-right: 44px; }
+.tiles.centered .chev { display: block; position: absolute; right: 16px; top: 50%; margin-top: -11px; }
 
 /* Join us for Mass photo button */
 .mass {
@@ -76,16 +138,107 @@ main .wrap { display: flex; flex-direction: column; gap: 20px; }
 .mass:hover { color: var(--cream); }
 .mass img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .mass .scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(43,30,24,0) 30%, rgba(43,30,24,.55) 60%, rgba(43,30,24,.9) 100%); }
+.mass.dark .scrim { background: linear-gradient(180deg, rgba(43,30,24,.25) 0%, rgba(43,30,24,.72) 50%, rgba(43,30,24,.92) 100%); }
 .mass .mass-text { position: absolute; left: 18px; right: 18px; bottom: 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .mass .mass-title { font-size: 24px; font-weight: 700; line-height: 1.15; }
 .mass .mass-sub { font-size: 15px; color: var(--on-maroon-soft); }
 .mass .badge { width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; background: var(--cream); color: var(--maroon); display: flex; align-items: center; justify-content: center; }
+
+/* Very narrow phones: smaller parish names, so the long one fits on two lines */
+@media (max-width: 359px) {
+  .mass .mass-title { font-size: 21px; }
+}
+
+/* Saint button: a painting on the right that fades into its own background color, words on the left.
+   Each saint sets: --bg (the color behind the words), and the picture's height and top edge as a
+   share of the button's height, for phones (--pic, --pic-top) and wider screens (--pic-wide, --pic-wide-top).
+   Optional: --fade and --fade-right (how far into the picture its edges fade), --inset (space to the right of
+   the picture) and --shade (darkens bright art behind the words). */
+.saint {
+  --h: var(--pic); --top: var(--pic-top);
+  position: relative; display: flex; align-items: center; min-height: 190px; border-radius: 14px; overflow: hidden;
+  background: var(--bg); color: #fff; text-decoration: none;
+}
+.saint:hover { color: #fff; }
+.saint img {
+  position: absolute; right: var(--inset, 0px); top: var(--top); height: var(--h); width: auto; max-width: none;
+  --mask: linear-gradient(to right, transparent, #000 var(--fade, 30%), #000 calc(100% - var(--fade-right, 0%)), transparent);
+  -webkit-mask-image: var(--mask); mask-image: var(--mask);
+}
+.saint::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--shade, none); }
+.saint-text { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 6px; width: 56%; padding: 20px 0 20px 20px; }
+.saint-name { font-family: var(--font-heading); font-size: 24px; font-weight: 700; line-height: 1.15; }
+.saint-sub { font-size: 16px; line-height: 1.35; color: #f1ece3; text-wrap: balance; }
+
+.saint.michael {
+  --bg: linear-gradient(#d89a45, #cc8340 45%, #a8683c);
+  --inset: 5px; --dark-to: calc(100% - 167px); --clear-at: calc(100% - 115px);
+  --shade: linear-gradient(to right, rgba(92,50,8,.86), rgba(92,50,8,.78) var(--dark-to), rgba(92,50,8,0) var(--clear-at), rgba(92,50,8,0) 94%, rgba(92,50,8,.2));
+  --fade: 20%; --fade-right: 6%;
+  --pic: 100%; --pic-top: 0%; --pic-wide: 100%; --pic-wide-top: 0%;
+}
+.saint.francis {
+  --bg: linear-gradient(to right, rgba(39,55,64,0), #1a2025 62%), linear-gradient(#1f2b31, #273740 55%, #263640);
+  --pic: 123%; --pic-top: -7%; --pic-wide: 136%; --pic-wide-top: -8%;
+}
+.saint.goretti {
+  --bg: linear-gradient(#6d7988, #7f7e88 20%, #5f6c7c 42%, #4a5a6d 60%, #526482);
+  --inset: 8px; --dark-to: calc(100% - 154px); --clear-at: calc(100% - 110px);
+  --shade: linear-gradient(to right, rgba(40,38,74,.82), rgba(40,38,74,.72) var(--dark-to), rgba(40,38,74,0) var(--clear-at), rgba(40,38,74,0) 94%, rgba(40,38,74,.2));
+  --fade: 13%; --fade-right: 7%;
+  --pic: 115%; --pic-top: 0%; --pic-wide: 115%; --pic-wide-top: 0%;
+}
+/* The colors down the left edge of the picture, at the same heights, so its bands carry on behind the words */
+.saint.kolbe {
+  --bg: linear-gradient(#b27077, #bc6a72 8%, #eb706f 15%, #f38082 26%, #f6888a 37%, #f48586 50%, #e67676 59%, #dd696a 66%, #c06568 74%, #9d828c 78%, #79848e 81%, #657278 86%, #2c3a41 89%) 0 0 / 100% var(--h) no-repeat #2c3a41;
+  /* Dark red up to the picture's left edge, clear before his face; both measured from the right, where the picture sits */
+  --dark-to: calc(100% - 175px); --clear-at: calc(100% - 105px);
+  --shade: linear-gradient(to right, rgba(94,18,28,.82), rgba(94,18,28,.76) var(--dark-to), rgba(94,18,28,0) var(--clear-at));
+  --fade: 10%;
+  --pic: 108%; --pic-top: 0%; --pic-wide: 118%; --pic-wide-top: 0%;
+}
+
+/* Very narrow phones: a smaller picture, so it stays clear of the words */
+@media (max-width: 359px) {
+  .saint { --h: calc(var(--pic) * .9); --top: calc(var(--pic-top) * .9); }
+  .saint.michael { --h: 100%; --inset: 2px; --dark-to: calc(100% - 148px); --clear-at: calc(100% - 106px); } /* his picture has nothing to spare at the bottom */
+  .saint-text { width: 52%; }
+}
 
 /* Coming soon panel */
 .soon { border: 2px dashed var(--dashed); border-radius: 12px; padding: 20px 16px; display: flex; flex-direction: column; gap: 8px; }
 .soon h2 { font-size: 20px; }
 .soon p { font-size: 16px; color: var(--body); }
 .soon a { font-size: 16px; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+
+/* Steps of a prayer practice */
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps li { padding: 18px 0; border-top: 1px solid var(--line); }
+.steps h2 { font-size: 21px; line-height: 1.25; }
+.steps p { margin-top: 6px; color: var(--body); }
+
+/* Litanies: the call on the left, its response lighter and on the right */
+.litany { display: flex; flex-direction: column; gap: 28px; }
+.litany + .litany { margin-top: 24px; } /* extra space between the parts of a long litany */
+.petition { font-size: 20px; line-height: 1.45; }
+.call, .response { display: block; }
+.call { font-weight: 600; }
+.rubric { font-weight: 400; color: var(--muted); } /* an instruction, not words to say */
+.response { margin-top: 8px; text-align: right; font-style: italic; color: var(--body); }
+.portrait, .credit { display: block; width: 100%; max-width: 360px; margin: 12px auto; }
+.portrait, .credit img { display: block; height: auto; border-radius: 12px; }
+
+.closing { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 20px; line-height: 1.5; }
+.closing h2 { font-size: 23px; line-height: 1.25; }
+/* A prayer with set line breaks. A line too long for the screen continues slightly indented. */
+.verses { display: flex; flex-direction: column; gap: 20px; font-size: 20px; line-height: 1.5; }
+.verses span { display: block; padding-left: 1.2em; text-indent: -1.2em; }
+.verses span:only-child { padding-left: 0; text-indent: 0; } /* a plain paragraph, not a set of lines */
+.learn-more { padding-top: 12px; border-top: 1px solid var(--line); font-size: 18px; }
+.learn-more a { display: inline-block; padding: 10px 0; } /* taller, so it's easy to tap */
+.source { font-size: 16px; color: var(--muted); }
+
+.video { display: block; width: 100%; max-width: 728px; margin-left: auto; margin-right: auto; aspect-ratio: 16 / 9; margin-top: 12px; border: 0; border-radius: 12px; background: var(--ink); }
 
 /* Resource listings */
 .listing { display: flex; flex-direction: column; gap: 14px; list-style: none; margin: 0; padding: 0; }
@@ -115,14 +268,25 @@ main .wrap { display: flex; flex-direction: column; gap: 20px; }
   .intro h1 { font-size: 38px; line-height: 1.15; }
   .intro p { font-size: 19px; line-height: 1.55; }
   .photo { border-radius: 14px; }
+  .steps p { font-size: 19px; line-height: 1.55; }
+  .petition, .closing, .verses { font-size: 22px; }
+  .closing h2 { font-size: 26px; }
 
   .tiles { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 16px; }
+  .tiles.one { --cols: 1; }
   .tiles.two { --cols: 2; }
   .tile { min-height: 120px; padding: 18px; flex-direction: column; justify-content: center; text-align: center; }
   .tile-text { align-items: center; }
   .tile-title { font-size: 21px; }
   .chev { display: none; }
 
+  .saint { --h: var(--pic-wide); --top: var(--pic-wide-top); min-height: 260px; }
+  .saint.michael { --inset: 15px; --dark-to: calc(100% - 290px); --clear-at: calc(100% - 190px); }
+  .saint.goretti { --inset: 17px; --dark-to: calc(100% - 234px); --clear-at: calc(100% - 155px); }
+  .saint.kolbe { --dark-to: calc(100% - 262px); --clear-at: calc(100% - 158px); }
+  .saint-text { width: 58%; padding-left: 36px; }
+  .saint-name { font-size: 32px; }
+  .saint-sub { font-size: 18px; }
   .mass { height: 240px; }
   .mass .mass-text { left: 28px; right: 28px; bottom: 24px; justify-content: center; text-align: center; }
   .mass .mass-text > span:first-child { align-items: center; }
