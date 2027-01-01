@@ -2,8 +2,10 @@
 
 Run from this folder:  python3 build.py
 Every page is written as <path>/index.html so the clean URLs work
-(/mass/ etc.) on GitHub Pages or any static server.
+(/prayer/rosary/ etc.) on GitHub Pages or any static server.
 """
+import hashlib
+import re
 from pathlib import Path
 from html import escape
 
@@ -24,6 +26,14 @@ ICON = {
     "phone": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
     "globe": '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>',
 }
+
+
+def versioned(match):
+    """Add a short fingerprint of the file's contents to its address, such as /assets/site.css?v=1a2b3c4d.
+    Browsers keep saved copies of files for a while. A changed file gets a new address, so they fetch it
+    right away instead of showing the new page with an old stylesheet or picture."""
+    file = ROOT / match.group(1).lstrip("/")
+    return f'"{match.group(1)}?v={hashlib.sha256(file.read_bytes()).hexdigest()[:8]}"'
 
 
 def page(path, title, body, crumbs=None):
@@ -71,6 +81,7 @@ def page(path, title, body, crumbs=None):
 </body>
 </html>
 """
+    html = re.sub(r'"(/assets/[^"?]+)"', versioned, html)
     out = ROOT / path.strip("/") / "index.html" if path != "/" else ROOT / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html)
