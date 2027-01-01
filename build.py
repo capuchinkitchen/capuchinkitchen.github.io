@@ -26,20 +26,18 @@ ICON = {
 }
 
 
-def page(path, title, body, crumbs=None, wide=False):
-    """wide: let the page grow wider on large screens; used for the individual prayers."""
+def page(path, title, body, crumbs=None):
     crumb_html = ""
     if crumbs:
-        # The back button goes up one level; the hierarchy beside it is plain text.
+        # The back button goes up one level; the hierarchy beside it links to every level.
         parent, parent_href = crumbs[-2]
-        parts = [f'<span>{escape(label)}</span><span aria-hidden="true">›</span>' for label, _ in crumbs[:-1]]
+        parts = [f'<a href="{href}">{escape(label)}</a><span aria-hidden="true">›</span>' for label, href in crumbs[:-1]]
         parts.append(f'<span class="here" aria-current="page">{escape(crumbs[-1][0])}</span>')
         crumb_html = f'''<nav class="page-nav" aria-label="Page hierarchy">
   <a class="back-button" href="{parent_href}" aria-label="Back to {escape(parent)}">{ICON["back"]}</a>
   <p class="trail">{"".join(parts)}</p>
 </nav>
 '''
-    body_class = ' class="wide"' if wide else ""
     place_links = ""
     if PUBLISH_RESOURCES:
         place_links = """      <a class="desktop-only" href="/resources/sf/">San Francisco</a>
@@ -53,7 +51,7 @@ def page(path, title, body, crumbs=None, wide=False):
 <title>{escape(title)} · Capuchin Family Kitchen</title>
 <link rel="stylesheet" href="/assets/site.css">
 </head>
-<body{body_class}>
+<body>
 <header class="site-header">
   <div class="wrap">
     <a class="logo" href="/"><img src="/assets/img/logo.png" alt="Capuchin Family Kitchen" width="72" height="60"></a>
@@ -79,38 +77,49 @@ def page(path, title, body, crumbs=None, wide=False):
     print("wrote", out.relative_to(ROOT))
 
 
+def section(slug, body):
+    """One part of a long page. The slug lets links jump to it, such as /#prayer."""
+    return f"""<section class="section" id="{slug}">
+{body}
+</section>"""
+
+
+def youtube(video_id, title):
+    """An embedded video, from YouTube's no-cookie address for visitors' privacy."""
+    return f'<iframe class="video" src="https://www.youtube-nocookie.com/embed/{video_id}" title="{escape(title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'
+
+
 def tile(href, title, sub=None):
+    # An arrow pointing up and out means the link leaves this site.
+    arrow = ICON["out"].replace("<svg", '<svg class="chev"', 1) if href.startswith("http") else ICON["chev"]
     sub_html = f'<span class="tile-sub">{escape(sub)}</span>' if sub else ""
-    return f'<a class="tile" href="{href}"><span class="tile-text"><span class="tile-title">{escape(title)}</span>{sub_html}</span>{ICON["chev"]}</a>'
+    return f'<a class="tile" href="{href}"><span class="tile-text"><span class="tile-title">{escape(title)}</span>{sub_html}</span>{arrow}</a>'
 
 
-def photo_button(href, img, alt, pos, title, sub, keep=None, dark=False):
-    """keep: a phrase in the title that should stay on one line if it fits.
-    dark: darken the whole photo, for busy pictures that compete with the words."""
+def photo_button(href, img, alt, pos, title, sub, dark=False):
+    """dark: darken the whole photo, for busy pictures that compete with the words."""
     css_class = "mass dark" if dark else "mass"
-    title_html = escape(title)
-    if keep:
-        title_html = title_html.replace(escape(keep), f'<span class="keep">{escape(keep)}</span>')
     return f"""<a class="{css_class}" href="{href}">
   <img src="/assets/img/{img}" alt="{escape(alt)}" style="object-position: {pos}">
   <span class="scrim" aria-hidden="true"></span>
   <span class="mass-text">
-    <span class="tile-text"><span class="mass-title">{title_html}</span><span class="mass-sub">{escape(sub)}</span></span>
+    <span class="tile-text"><span class="mass-title">{escape(title)}</span><span class="mass-sub">{escape(sub)}</span></span>
     <span class="badge">{ICON["out"]}</span>
   </span>
 </a>"""
 
 
-def saint_button(slug, href, img, alt, name, sub, keep=None):
+def saint_button(slug, href, img, alt, name, sub=None, keep=None):
     """A painting on the right that fades into its own background color, with words on the left.
     slug: the CSS class that holds this painting's colors and framing (see assets/site.css).
     keep: a phrase in the name that should stay on one line."""
     name_html = escape(name)
     if keep:
         name_html = name_html.replace(escape(keep), f'<span class="keep">{escape(keep)}</span>')
+    sub_html = f'<span class="saint-sub">{escape(sub)}</span>' if sub else ""
     return f"""<a class="saint {slug}" href="{href}">
   <img src="/assets/img/{img}" alt="{escape(alt)}">
-  <span class="saint-text"><span class="saint-name">{name_html}</span><span class="saint-sub">{escape(sub)}</span></span>
+  <span class="saint-text"><span class="saint-name">{name_html}</span>{sub_html}</span>
 </a>"""
 
 
@@ -129,53 +138,45 @@ def resource(n, kind):
 </li>"""
 
 
-page("/", "Welcome", f"""<img class="photo" src="/assets/img/friars.jpg" alt="Three Capuchin friars walking down a San Francisco sidewalk" width="1072" height="852">
-<div class="intro">
-  <h1>Welcome</h1>
-  <p>We are the Capuchin Family Kitchen, a ministry of the <a href="https://shrinesf.org/">National Shrine of St. Francis of Assisi</a>.</p>
-</div>
-<div class="tiles two centered">
-  {tile("/prayer/", "Prayer")}
-  {tile("/scripture/", "Scripture")}
-  {tile("/saints/", "Saints")}
-  {tile("/mass/", "Join Us for Mass")}
-</div>""")
-
 # Every finished saint button, in order. Add each new one here, and its colors and framing in assets/site.css.
 SAINTS = [
     saint_button("michael", "/saints/st-michael/", "st_michael.jpg",
                  "Icon of St. Michael with dark wings and a red staff, on a gold background",
                  "St. Michael the Archangel", "For those seeking protection", keep="the Archangel"),
-    saint_button("francis", "/saints/st-francis/", "st_francis.jpg",
-                 "Painting of St. Francis in a hooded brown habit, looking up and holding a skull",
-                 "St. Francis of Assisi", "For the poor", keep="of Assisi"),
-    saint_button("goretti", "/saints/st-maria-goretti/", "st_maria_goretti.jpg",
-                 "Painting of St. Maria Goretti as a girl with long auburn hair, in a white dress",
-                 "St. Maria Goretti", "For survivors of sexual assault"),
     saint_button("kolbe", "/saints/st-maximilian-kolbe/", "st_maximilian_kolbe.jpg",
                  "Illustration of St. Maximilian Kolbe in a brown habit and a striped prison uniform, with a halo behind his head",
                  "St. Maximilian Kolbe", "For those with chemical\u00a0addiction and those in prison"),
+    saint_button("goretti", "/saints/st-maria-goretti/", "st_maria_goretti.jpg",
+                 "Painting of St. Maria Goretti as a girl with long auburn hair, in a white dress",
+                 "St. Maria Goretti", "For survivors of sexual assault"),
+    saint_button("francis", "/saints/st-francis/", "st_francis_kunz.jpg",
+                 "Painting of St. Francis in a dark hood with a green halo, his wounded hands crossed on his chest",
+                 "St. Francis of Assisi", "For the poor", keep="of Assisi"),
 ]
 
-# The layout of this page isn't decided yet; for now it stacks every button above.
 saints_html = "\n".join(SAINTS)
-page("/saints/", "Saints", f"""<div class="intro"><h1>Saints</h1></div>
-{saints_html}""",
-     crumbs=[("Home", "/"), ("Saints", "")])
+saints_section = section("saints", f"""<div class="intro">
+  <h2>Saints: Friends and advocates in Heaven</h2>
+  <p>A saint is anyone who is in heaven. The Church formally recognizes some of them through a process called canonization, which gives them the title "St." Canonization recognizes a saint; it doesn't make one.</p>
+  <p>As Catholics, we believe the saints remain connected to us on earth, care about us when we face struggles like the ones they knew, and pray for us. When we pray to a saint, we are asking them to pray to God for us.</p>
+</div>
+{saints_html}""")
 
 
 def saint_page(slug, name, short_name, prayer, learn_more):
-    """A saint's own page: name, prayer and a link to read more.
+    """A saint's own page: name, prayer and a button to read more.
     prayer: plain text; line breaks are kept, and a blank line starts a new verse."""
     verses = "\n".join(
         "  <p>" + "".join(f"<span>{escape(line, quote=False)} </span>" for line in verse.splitlines()) + "</p>"
         for verse in prayer.strip().split("\n\n"))
-    page(f"/saints/{slug}/", name, f"""<div class="intro"><h1>{escape(name)}</h1></div>
+    page(f"/saints/{slug}/", name, f"""<div class="intro"><h1>Prayer to {escape(name)}</h1></div>
 <div class="verses">
 {verses}
 </div>
-<p class="learn-more"><a href="{learn_more}">Learn more about {escape(short_name)} ↗</a></p>""",
-         crumbs=[("Home", "/"), ("Saints", "/saints/"), (short_name, "")])
+<div class="tiles one centered learn-more">
+  {tile(learn_more, f"Learn more about {short_name}")}
+</div>""",
+         crumbs=[("Saints", "/#saints"), (short_name, "")])
 
 
 saint_page("st-michael", "St. Michael the Archangel", "St.\u00a0Michael", """
@@ -244,21 +245,45 @@ who leads us to her Son.
 Through Christ our Lord. Amen.
 """, "https://www.stmaximiliankolbechurch.com/about-us/biography-of-saint-maximilian")
 
-# Every finished prayer page, in order. Add each new one here.
-PRAYERS = [
+prayer_section = section("prayer", f"""<div class="intro"><h2>Prayer: Talking to God</h2></div>
+{saint_button("rosary", "/prayer/rosary/", "our_lady_of_rosary.jpg",
+              "Painting of Our Lady of the Rosary in a red dress, holding up rosary beads against a golden sky with cherubs", "The Rosary")}
+{saint_button("litanies", "/prayer/litanies/", "st_francis.jpg",
+              "Painting of St. Francis praying in a hooded brown habit, looking up and holding a skull", "Litanies")}""")
+
+# Bishop Robert Barron's videos, in the traditional order of the mysteries.
+MYSTERIES = [
+    ("joyful", "The Joyful Mysteries", "ckUJRg04jyg"),
+    ("luminous", "The Luminous Mysteries", "b2EjBt2PFpc"),
+    ("sorrowful", "The Sorrowful Mysteries", "ry7FbjkN-p0"),
+    ("glorious", "The Glorious Mysteries", "WoJ1hQTVdSo"),
+]
+mysteries_html = "\n".join(
+    section(slug, f'<div class="intro"><h2>{title}</h2></div>\n{youtube(video_id, title)}') for slug, title, video_id in MYSTERIES)
+
+# Placeholder text for now. The US bishops' guide is at https://www.usccb.org/how-to-pray-the-rosary
+page("/prayer/rosary/", "The Rosary", f"""<div class="intro">
+  <h1>The Rosary</h1>
+  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+  <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+</div>
+{mysteries_html}""",
+     crumbs=[("Prayer", "/#prayer"), ("The Rosary", "")])
+
+# Every finished litany, in order. Add each new one here.
+LITANIES = [
     ("litany-of-trust", "Litany of Trust"),
     ("litany-of-humility", "Litany of Humility"),
     ("litany-of-chastity", "Litany of Chastity"),
     ("litany-of-the-saints", "Litany of the Saints"),
 ]
 
-# The layout of this page isn't decided yet; for now it just links to every prayer above.
-prayer_tiles = "\n".join("  " + tile(f"/prayer/{slug}/", title) for slug, title in PRAYERS)
-page("/prayer/", "Prayer", f"""<div class="intro"><h1>Prayer</h1></div>
+litany_tiles = "\n".join("  " + tile(f"/prayer/{slug}/", title) for slug, title in LITANIES)
+page("/prayer/litanies/", "Litanies", f"""<div class="intro"><h1>Litanies</h1></div>
 <div class="tiles one centered">
-{prayer_tiles}
+{litany_tiles}
 </div>""",
-     crumbs=[("Home", "/"), ("Prayer", "")])
+     crumbs=[("Prayer", "/#prayer"), ("Litanies", "")])
 
 
 def petition(call, response=None):
@@ -270,11 +295,6 @@ def petition(call, response=None):
 def litany(response, petitions):
     """Part of a litany where every petition has the same response."""
     return "\n".join(petition(p, response) for p in petitions)
-
-
-def youtube(video_id, title):
-    """An embedded video, from YouTube's no-cookie address for visitors' privacy."""
-    return f'<iframe class="video" src="https://www.youtube-nocookie.com/embed/{video_id}" title="{escape(title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'
 
 
 # Text and images from the Sisters of Life's printable PDF. The blue block
@@ -320,13 +340,15 @@ SISTERS_ALT = (
 )
 
 page("/prayer/litany-of-trust/", "Litany of Trust", f"""<div class="intro"><h1>Litany of Trust</h1></div>
+<img class="portrait" src="/assets/img/divine_mercy.jpg" alt="Painting of Jesus with one hand raised in blessing and red and white rays shining from His heart, captioned: Jesus, I trust in You." width="640" height="1218">
 <div class="litany">
 {litany("Deliver me, Jesus.", TRUST_DELIVER)}
-<img class="portrait" src="/assets/img/divine_mercy.jpg" alt="Painting of Jesus with one hand raised in blessing and red and white rays shining from His heart, captioned: Jesus, I trust in You." width="640" height="1218" loading="lazy">
+</div>
+<div class="litany">
 {litany("Jesus, I trust in You.", TRUST_TRUST)}
 <a class="credit" href="https://sistersoflife.org/"><img src="/assets/img/sisters_of_life.jpg" alt="{SISTERS_ALT}" width="980" height="1002" loading="lazy"></a>
 </div>""",
-     crumbs=[("Home", "/"), ("Prayer", "/prayer/"), ("Litany of Trust", "")], wide=True)
+     crumbs=[("Prayer", "/#prayer"), ("Litanies", "/prayer/litanies/"), ("Litany of Trust", "")])
 
 HUMILITY_DELIVER = [
     "From the desire of being esteemed,",
@@ -363,7 +385,7 @@ page("/prayer/litany-of-humility/", "Litany of Humility", f"""<div class="intro"
 {litany("Jesus, grant me the grace to desire it.", HUMILITY_GRACE)}
 </div>
 {youtube("1GitBuGqgRE", "Pray with Us: The Litany of Humility")}""",
-     crumbs=[("Home", "/"), ("Prayer", "/prayer/"), ("Litany of Humility", "")], wide=True)
+     crumbs=[("Prayer", "/#prayer"), ("Litanies", "/prayer/litanies/"), ("Litany of Humility", "")])
 
 # From the Echo Community PDF. It writes each long response once, then "..."; here every one is written out.
 CHASTITY_OPENING = [
@@ -425,7 +447,7 @@ page("/prayer/litany-of-chastity/", "Litany of Chastity", f"""<div class="intro"
   <p>Amen.</p>
 </div>
 <p class="source">Echo Community<br>Written by Adam Fuselier<br>To request physical copies, visit <a href="https://www.echocommunity.us/litany.html">litanyofchastity.com</a></p>""",
-     crumbs=[("Home", "/"), ("Prayer", "/prayer/"), ("Litany of Chastity", "")], wide=True)
+     crumbs=[("Prayer", "/#prayer"), ("Litanies", "/prayer/litanies/"), ("Litany of Chastity", "")])
 
 # Text from https://ascensionpress.com/pages/litany-of-the-saints, with a few scanning errors corrected.
 SAINTS_PRAY = [
@@ -574,14 +596,16 @@ page("/prayer/litany-of-the-saints/", "Litany of the Saints", f"""<div class="in
 {petition("And lead us not into temptation,", "But deliver us from evil. Amen.")}
 </div>
 <p class="source">Source: <a href="https://ascensionpress.com/pages/litany-of-the-saints">Ascension, Litany of the Saints</a></p>""",
-     crumbs=[("Home", "/"), ("Prayer", "/prayer/"), ("Litany of the Saints", "")], wide=True)
+     crumbs=[("Prayer", "/#prayer"), ("Litanies", "/prayer/litanies/"), ("Litany of the Saints", "")])
 
-page("/scripture/", "Scripture", f"""<div class="intro"><h1>Scripture: <span class="keep">God talking to us</span></h1></div>
+scripture_section = section("scripture", f"""<div class="intro">
+  <h2>Scripture: God talking to us</h2>
+  <p>Each day the whole Church reads several passages from Scripture together. The readings change day by day. If you attend Mass daily, you'll hear them all over the course of three years. Outside of the Mass, the practice of <em>lectio divina</em> ("divine reading") provides a way to connect with God through His Word.</p>
+</div>
+{photo_button("https://bible.usccb.org/daily-bible-reading", "daily_readings.jpg", "A medieval Latin missal page with a large blue letter Q and red headings", "0% 50%", "Today's Readings", "Lectionary read by the whole Church each day", dark=True)}
 <div class="tiles one centered">
   {tile("/scripture/lectio-divina/", "Lectio Divina")}
-</div>
-{photo_button("https://bible.usccb.org/daily-bible-reading", "daily_readings.jpg", "A medieval Latin missal page with a large blue letter Q and red headings", "0% 50%", "Daily Readings", "Lectionary read by the whole Church each day", dark=True)}""",
-     crumbs=[("Home", "/"), ("Scripture", "")])
+</div>""")
 
 LECTIO_STEPS = [
     ("Lectio", "Read", "Read the passage slowly (often aloud) and notice a word or phrase that stands out."),
@@ -593,17 +617,34 @@ lectio_steps = "\n".join(f"  <li><h2><em>{escape(latin)}</em> – {escape(englis
 
 page("/scripture/lectio-divina/", "Lectio Divina", f"""<div class="intro">
   <h1>Lectio Divina</h1>
-  <p><em>Lectio divina</em> (Latin for "divine reading") is an ancient Christian prayer practice of reading Scripture slowly, meditatively, and personally to listen for and respond to God. Rather than analyzing a passage like an academic study, it treats Scripture as a living conversation.</p>
+  <p>Lectio divina is an ancient Christian prayer practice of reading Scripture slowly, meditatively, and personally to listen for and respond to God. Rather than analyzing a passage like an academic study, it treats Scripture as a living conversation.</p>
 </div>
 <ol class="steps">
 {lectio_steps}
 </ol>""",
-     crumbs=[("Home", "/"), ("Scripture", "/scripture/"), ("Lectio Divina", "")])
+     crumbs=[("Scripture", "/#scripture"), ("Lectio Divina", "")])
 
-page("/mass/", "Join Us for Mass", f"""<div class="intro"><h1>Join Us for Mass</h1></div>
-{photo_button("https://shrinesf.org/", "sf_shrine.jpg", "The white Gothic towers of the National Shrine of St. Francis of Assisi in San Francisco", "50% 30%", "National Shrine of St. Francis of Assisi", "San Francisco, CA", keep="St. Francis of Assisi")}
-{photo_button("https://saintjarlath.org/", "st_jarlath.jpg", "The brick facade of St. Jarlath Church in Oakland", "35% 45%", "St. Jarlath Parish", "Oakland, CA")}""",
-     crumbs=[("Home", "/"), ("Join Us for Mass", "")])
+# \u00a0 is a space that never breaks across lines, so "St." stays with the name after it.
+SHRINE_NAME = "National Shrine of\u00a0St.\u00a0Francis of\u00a0Assisi"
+JARLATH_NAME = "St.\u00a0Jarlath Parish"
+mass_section = section("mass", f"""<div class="intro"><h2>Join Us for Mass</h2></div>
+{saint_button("church shrine", "https://shrinesf.org/", "sf_shrine_inside.jpg",
+              "Inside the National Shrine of St. Francis of Assisi: pews, tall columns and a vaulted ceiling leading to the altar",
+              SHRINE_NAME, "San Francisco, CA")}
+{saint_button("church jarlath", "https://saintjarlath.org/", "st_jarlath_nave.jpg",
+              "Mass at St. Jarlath Church: a candlelit altar with a crucifix under a stone arch, with green and white banners along the walls",
+              JARLATH_NAME, "Oakland, CA")}""")
+
+# The welcome page is one long scroll: the welcome, then each section in this order.
+page("/", "Welcome", f"""<img class="photo" src="/assets/img/friars.jpg" alt="Three Capuchin friars walking down a San Francisco sidewalk" width="1072" height="852">
+<div class="intro">
+  <h1>Welcome</h1>
+  <p>We are the Capuchin Family Kitchen, a ministry of the <a href="https://shrinesf.org/">National Shrine of St. Francis of Assisi</a>.</p>
+</div>
+{prayer_section}
+{scripture_section}
+{saints_section}
+{mass_section}""")
 
 
 def resource_pages():

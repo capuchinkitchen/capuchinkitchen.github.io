@@ -4,7 +4,7 @@ A clickable dummy version of the site. Placeholder text is in [brackets].
 
 ## View it
 
-The pages use clean URLs like `/mass/`, so open them through a small
+The pages use clean URLs like `/prayer/litany-of-trust/`, so open them through a small
 local web server rather than double-clicking an `.html` file.
 
 - **Mac:** double-click `start.command` (the first time, you may need to
@@ -18,20 +18,18 @@ Press Ctrl+C in the terminal window to stop the server.
 
 | URL | Page |
 | --- | --- |
-| `/` | Welcome (home page) |
-| `/prayer/` | Prayer (layout to be decided; links to the prayers) |
+| `/` | Welcome: one long page with Prayer, Scripture, Saints and Join Us for Mass |
+| `/prayer/rosary/` | The Rosary (placeholder introduction, and a video for each set of mysteries) |
+| `/prayer/litanies/` | Litanies, with a button for each one |
 | `/prayer/litany-of-trust/` | Litany of Trust |
 | `/prayer/litany-of-humility/` | Litany of Humility (with a YouTube video) |
 | `/prayer/litany-of-chastity/` | Litany of Chastity |
 | `/prayer/litany-of-the-saints/` | Litany of the Saints |
-| `/scripture/` | Scripture (links to daily readings and Lectio Divina) |
 | `/scripture/lectio-divina/` | Lectio Divina |
-| `/saints/` | Saints, with a button for each saint |
 | `/saints/st-michael/` | St. Michael the Archangel: prayer and a link to learn more |
-| `/saints/st-francis/` | St. Francis of Assisi: prayer and a link to learn more |
-| `/saints/st-maria-goretti/` | St. Maria Goretti: prayer and a link to learn more |
 | `/saints/st-maximilian-kolbe/` | St. Maximilian Kolbe: prayer and a link to learn more |
-| `/mass/` | Join Us for Mass (links to the two parishes) |
+| `/saints/st-maria-goretti/` | St. Maria Goretti: prayer and a link to learn more |
+| `/saints/st-francis/` | St. Francis of Assisi: prayer and a link to learn more |
 | `/resources/` | redirects to `/` |
 | `/r/` | shortcut that redirects to `/resources/`, then `/` |
 
@@ -44,11 +42,14 @@ The San Francisco and Oakland resource pages are set aside. Their code is kept
 in `build.py`; set `PUBLISH_RESOURCES = True` there to build them again. Housing
 and Meals are also kept separately, in `UNPUBLISHED_LISTINGS`.
 
-Finished prayers are listed in `PRAYERS` in `build.py`; the Prayer page links to
-everything in that list until its layout is decided.
+The welcome page is made of sections, put in order at the `page("/", ...)` call in
+`build.py`. Links can jump to one with `/#prayer`, `/#scripture`, `/#saints` or `/#mass`.
+
+Finished litanies are listed in `LITANIES` in `build.py`; the Litanies page links to
+everything in that list.
 
 Finished saint buttons are listed in `SAINTS` in `build.py`, and each one's
-colors and framing are in `assets/site.css`. The Saints page shows everything in
-that list until its layout is decided.
+colors and framing are in `assets/site.css`. The Saints section shows everything
+in that list.
 
 Still to fill in: the rest of Prayer and Saints.
