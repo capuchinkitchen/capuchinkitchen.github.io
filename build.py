@@ -186,7 +186,7 @@ SAINTS = [
     saint_button("goretti", "/saints/st-maria-goretti/", *SAINT_PICTURES["st-maria-goretti"][:2],
                  "St. Maria Goretti", "For survivors of sexual assault"),
     saint_button("francis", "/saints/st-francis/", *SAINT_PICTURES["st-francis"][:2],
-                 "St. Francis of Assisi", "For the poor", keep="of Assisi"),
+                 "St. Francis of Assisi", "For those in need", keep="of Assisi"),
 ]
 
 saints_html = "\n".join(SAINTS)
