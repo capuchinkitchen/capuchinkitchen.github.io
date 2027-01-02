@@ -134,6 +134,12 @@ main .wrap { display: flex; flex-direction: column; gap: 20px; }
 .tiles.centered .tile { position: relative; justify-content: center; text-align: center; padding-left: 44px; padding-right: 44px; }
 .tiles.centered .chev { display: block; position: absolute; right: 16px; top: 50%; margin-top: -11px; }
 
+/* Tile button with a small square picture filling its left end */
+.tile.pictured { --pic: 96px; min-height: var(--pic); padding: 0 14px 0 0; overflow: hidden; flex-direction: row; justify-content: flex-start; gap: 14px; text-align: left; }
+.tile.pictured img { display: block; flex-shrink: 0; width: var(--pic); height: var(--pic); object-fit: cover; }
+.tile.pictured .tile-text { flex: 1; align-items: flex-start; }
+.tile.pictured .chev { display: block; }
+
 /* Join us for Mass photo button */
 .mass {
   position: relative; display: block; height: 200px; border-radius: 14px; overflow: hidden;
@@ -269,13 +275,20 @@ main .wrap { display: flex; flex-direction: column; gap: 20px; }
 .rubric { font-weight: 400; color: var(--muted); } /* an instruction, not words to say */
 .response { margin-top: 4px; padding-left: 32px; font-style: italic; color: var(--body); }
 .portrait, .credit { display: block; width: 100%; max-width: 360px; margin: 12px auto; }
-.portrait, .credit img { display: block; height: auto; border-radius: 12px; }
+.portrait.square { max-width: 520px; } /* a square picture needs more width to look as large as a tall one */
+.portrait, .portrait img, .credit img { display: block; height: auto; border-radius: 12px; }
+.portrait img { width: 100%; } /* a small picture grows to the same width as the others */
+.portrait figcaption { margin-top: 8px; font-size: 16px; line-height: 1.4; text-align: center; color: var(--muted); }
+.portrait figcaption span { white-space: nowrap; } /* on phones, the caption breaks between the artist and the title */
+.portrait figcaption a { color: var(--muted); text-underline-offset: 3px; }
+.portrait figcaption a:hover { color: var(--maroon); }
 
 .closing { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 20px; line-height: 1.5; }
 .closing h2 { font-size: 23px; line-height: 1.25; }
-/* A prayer with set line breaks. A line too long for the screen continues slightly indented. */
+/* A prayer with set line breaks. A line too long for the screen continues slightly indented,
+   split into roughly equal parts (balance) so no single word is left alone. */
 .verses { display: flex; flex-direction: column; gap: 20px; font-size: 20px; line-height: 1.5; }
-.verses span { display: block; padding-left: 1.2em; text-indent: -1.2em; }
+.verses span { display: block; padding-left: 1.2em; text-indent: -1.2em; text-wrap: balance; }
 .verses span:only-child { padding-left: 0; text-indent: 0; } /* a plain paragraph, not a set of lines */
 .learn-more { margin-top: 8px; }
 .learn-more .tile { min-height: 72px; } /* stays slim on wide screens, where other tile buttons grow */
@@ -325,6 +338,8 @@ main .wrap { display: flex; flex-direction: column; gap: 20px; }
   .tile-text { align-items: center; }
   .tile-title { font-size: 21px; }
   .chev { display: none; }
+  .tile.pictured { --pic: 136px; padding-right: 20px; gap: 24px; }
+  .tile.pictured .tile-title { font-size: 24px; }
 
   .saint { --h: var(--pic-wide); --top: var(--pic-wide-top); min-height: 260px; }
   .saint.michael { --inset: 15px; --dark-to: calc(100% - 290px); --clear-at: calc(100% - 190px); }

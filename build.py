@@ -11,7 +11,7 @@ from html import escape
 
 ROOT = Path(__file__).parent
 ABOUT_FRIARS = "https://capuchinswest.org/"
-UPDATED = "October 20, 2026"
+UPDATED = "January 1, 2027"
 
 # The San Francisco and Oakland resource pages are set aside for now.
 # Set this to True to build them again under /resources/. They also need a
@@ -76,7 +76,7 @@ def page(path, title, body, crumbs=None):
   </div>
 </main>
 <footer class="site-footer">
-  <div class="wrap"><p>This website is maintained by volunteers. Last updated {UPDATED}</p></div>
+  <div class="wrap"><p>This website is built by volunteers. No part of it generates revenue. <span class="keep">It was last updated {UPDATED}.</span></p></div>
 </footer>
 </body>
 </html>
@@ -100,11 +100,14 @@ def youtube(video_id, title):
     return f'<iframe class="video" src="https://www.youtube-nocookie.com/embed/{video_id}" title="{escape(title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'
 
 
-def tile(href, title, sub=None):
+def tile(href, title, sub=None, img=None):
+    """img: a small square picture for the left side. It repeats the title, so it has no alt text."""
     # An arrow pointing up and out means the link leaves this site.
     arrow = ICON["out"].replace("<svg", '<svg class="chev"', 1) if href.startswith("http") else ICON["chev"]
     sub_html = f'<span class="tile-sub">{escape(sub)}</span>' if sub else ""
-    return f'<a class="tile" href="{href}"><span class="tile-text"><span class="tile-title">{escape(title)}</span>{sub_html}</span>{arrow}</a>'
+    css_class = "tile pictured" if img else "tile"
+    img_html = f'<img src="/assets/img/{img}" alt="" width="320" height="320">' if img else ""
+    return f'<a class="{css_class}" href="{href}">{img_html}<span class="tile-text"><span class="tile-title">{escape(title)}</span>{sub_html}</span>{arrow}</a>'
 
 
 def photo_button(href, img, alt, pos, title, sub, dark=False):
@@ -149,19 +152,39 @@ def resource(n, kind):
 </li>"""
 
 
-# Every finished saint button, in order. Add each new one here, and its colors and framing in assets/site.css.
+# Each saint's picture, used on the button and at the top of the saint's page: (file, description, width, height)
+SAINT_PICTURES = {
+    "st-michael": ("st_michael.jpg",
+        "Icon of St. Michael with dark wings and a red staff, on a gold background", 456, 490),
+    "st-maximilian-kolbe": ("st_maximilian_kolbe.jpg",
+        "Illustration of St. Maximilian Kolbe in a brown habit and a striped prison uniform, with a halo behind his head", 560, 655),
+    "st-maria-goretti": ("st_maria_goretti.jpg",
+        "Painting of St. Maria Goretti as a girl with long auburn hair, in a white dress", 293, 436),
+    "st-francis": ("st_francis_kunz.jpg",
+        "Painting of St. Francis in a dark hood with a green halo, his wounded hands crossed on his chest", 554, 700),
+}
+
+# The line under a saint's picture on the saint's page, for the pictures that have one.
+SAINT_CAPTIONS = {
+    "st-michael": """
+  <figcaption><a href="https://commons.wikimedia.org/wiki/File:Mikharkhangel.jpg"><span>Saint Catherine's Monastery,</span> <span>Mount Sinai (c 1300)</span></a></figcaption>""",
+    "st-francis": """
+  <figcaption><span>Fritz Kunz,</span> <span>Saint Francis of Assisi (1908)</span></figcaption>""",
+    "st-maximilian-kolbe": """
+  <figcaption><a href="https://www.saintsalivepodcast.com/episodes/saint-maximilian-kolbe"><span>Saints Alive,</span> <span>Saint Maximilian Kolbe (2023)</span></a></figcaption>""",
+    "st-maria-goretti": """
+  <figcaption><a href="https://commons.wikimedia.org/wiki/File:Maria_Goretti.jpg"><span>Giuseppe Brovelli-Soffredini,</span> <span>Maria Goretti (1929)</span></a></figcaption>""",
+}
+
+# Every finished saint button, in order. Add each new one here, its picture above, and its colors and framing in assets/site.css.
 SAINTS = [
-    saint_button("michael", "/saints/st-michael/", "st_michael.jpg",
-                 "Icon of St. Michael with dark wings and a red staff, on a gold background",
+    saint_button("michael", "/saints/st-michael/", *SAINT_PICTURES["st-michael"][:2],
                  "St. Michael the Archangel", "For those seeking protection", keep="the Archangel"),
-    saint_button("kolbe", "/saints/st-maximilian-kolbe/", "st_maximilian_kolbe.jpg",
-                 "Illustration of St. Maximilian Kolbe in a brown habit and a striped prison uniform, with a halo behind his head",
+    saint_button("kolbe", "/saints/st-maximilian-kolbe/", *SAINT_PICTURES["st-maximilian-kolbe"][:2],
                  "St. Maximilian Kolbe", "For those with chemical\u00a0addiction and those in prison"),
-    saint_button("goretti", "/saints/st-maria-goretti/", "st_maria_goretti.jpg",
-                 "Painting of St. Maria Goretti as a girl with long auburn hair, in a white dress",
+    saint_button("goretti", "/saints/st-maria-goretti/", *SAINT_PICTURES["st-maria-goretti"][:2],
                  "St. Maria Goretti", "For survivors of sexual assault"),
-    saint_button("francis", "/saints/st-francis/", "st_francis_kunz.jpg",
-                 "Painting of St. Francis in a dark hood with a green halo, his wounded hands crossed on his chest",
+    saint_button("francis", "/saints/st-francis/", *SAINT_PICTURES["st-francis"][:2],
                  "St. Francis of Assisi", "For the poor", keep="of Assisi"),
 ]
 
@@ -175,12 +198,16 @@ saints_section = section("saints", f"""<div class="intro">
 
 
 def saint_page(slug, name, short_name, prayer, learn_more):
-    """A saint's own page: name, prayer and a button to read more.
+    """A saint's own page: name, picture, prayer and a button to read more.
     prayer: plain text; line breaks are kept, and a blank line starts a new verse."""
     verses = "\n".join(
         "  <p>" + "".join(f"<span>{escape(line, quote=False)} </span>" for line in verse.splitlines()) + "</p>"
         for verse in prayer.strip().split("\n\n"))
+    img, alt, width, height = SAINT_PICTURES[slug]
     page(f"/saints/{slug}/", name, f"""<div class="intro"><h1>Prayer to {escape(name)}</h1></div>
+<figure class="portrait">
+  <img src="/assets/img/{img}" alt="{escape(alt)}" width="{width}" height="{height}">{SAINT_CAPTIONS.get(slug, "")}
+</figure>
 <div class="verses">
 {verses}
 </div>
@@ -191,35 +218,41 @@ def saint_page(slug, name, short_name, prayer, learn_more):
 
 
 saint_page("st-michael", "St. Michael the Archangel", "St.\u00a0Michael", """
-St. Michael the Archangel,
-defend us in battle.
-Be our protection against the wickedness
-and snares of the devil.
+St. Michael the Archangel, defend us in battle.
+
+Be our protection against the wickedness and snares of the devil.
 
 May God rebuke him, we humbly pray,
 and do thou, O Prince of the heavenly hosts,
 by the power of God,
-cast into hell Satan, and all the evil spirits,
-who prowl about the world
-seeking the ruin of souls. Amen.
+cast into hell Satan and all the evil spirits,
+who prowl about the world seeking the ruin of souls.
+
+Amen.
 """, "https://www.catholic.com/tract/st-michael-the-archangel-catholic-answers-guide-to-the-powerful-prayer")
 
 saint_page("st-francis", "St. Francis of Assisi", "St.\u00a0Francis", """
-St. Francis, poor man of Assisi,
-you gave up wealth to follow the poor Christ,
-and you met him in the leper and the beggar.
+Saint Francis, you showed us how to surrender everything to God,
+to sacrifice our attachments, fears, and aspirations
+so that—totally empty—we may be filled by Christ.
 
-Pray for all who are hungry, unhoused, sick, or alone.
-Ask the Lord to give us bread, shelter, and friendship,
-and to give us eyes to see his face in everyone.
-Teach us to share freely, to live simply,
-and to serve with joy.
+You joined Jesus in his poverty:
+lacking food, clothing, and a place to lay your head.
+You wished to give your very self to those in need,
+and God filled you with peace, joy, and a profound love.
 
-Through Christ our Lord. Amen.
+Please pray that we too may unite the crosses in our hearts with the cross of Christ
+and bear it forward—humble and endurant—one day at a time.
+
+Amen.
 """, "https://reallifecatholic.com/how-st-francis-assisi-changed-world/")
 
 saint_page("st-maria-goretti", "St. Maria Goretti", "St.\u00a0Maria Goretti", """
-St. Maria Goretti, you were young when violence was done to you, and God never left your side. Pray for all who have survived sexual assault.
+St. Maria Goretti,
+you were young when violence was done to you,
+and God never left your side.
+
+Pray for all who have survived sexual assault.
 
 Where they carry shame that was never theirs,
 ask the Lord to lift it.
@@ -230,7 +263,11 @@ ask him to give them safety and rest.
 Where they have been silenced or doubted,
 may they be heard and believed.
 
-Send them faithful friends and skilled helpers, and let them heal in their own time. May they know that their dignity was never lost, and that they are precious in God's sight.
+Send them faithful friends and skilled helpers,
+and let them heal in their own time.
+
+May they know that their dignity was never lost,
+and that they are precious in God's sight.
 
 Through Christ our Lord. Amen.
 """, "https://mgoretti.org/mgstory")
@@ -251,12 +288,17 @@ companions for the road,
 and mercy each time they begin again.
 
 Teach us to love as you loved, without counting the cost.
+
 Entrust us all to Mary Immaculate,
 who leads us to her Son.
+
 Through Christ our Lord. Amen.
 """, "https://www.stmaximiliankolbechurch.com/about-us/biography-of-saint-maximilian")
 
-prayer_section = section("prayer", f"""<div class="intro"><h2>Prayer: Talking to God</h2></div>
+prayer_section = section("prayer", f"""<div class="intro">
+  <h2>Prayer: Talking to God</h2>
+  <p>There are many ways to talk to God. The Rosary and litanies are two patterns of prayer that have been practiced by Catholics for centuries.</p>
+</div>
 {saint_button("rosary", "/prayer/rosary/", "our_lady_of_rosary.jpg",
               "Painting of Our Lady of the Rosary in a red dress, holding up rosary beads against a golden sky with cherubs", "The Rosary")}
 {saint_button("litanies", "/prayer/litanies/", "st_francis.jpg",
@@ -264,34 +306,42 @@ prayer_section = section("prayer", f"""<div class="intro"><h2>Prayer: Talking to
 
 # Bishop Robert Barron's videos, in the traditional order of the mysteries.
 MYSTERIES = [
-    ("joyful", "The Joyful Mysteries", "ckUJRg04jyg"),
-    ("luminous", "The Luminous Mysteries", "b2EjBt2PFpc"),
-    ("sorrowful", "The Sorrowful Mysteries", "ry7FbjkN-p0"),
-    ("glorious", "The Glorious Mysteries", "WoJ1hQTVdSo"),
+    ("joyful", "The Joyful Mysteries", "ckUJRg04jyg",
+     "Five mysteries from the early life of Jesus"),
+    ("luminous", "The Luminous Mysteries", "b2EjBt2PFpc",
+     "Five mysteries from the ministry of Jesus"),
+    ("sorrowful", "The Sorrowful Mysteries", "ry7FbjkN-p0",
+     "Five mysteries from the crucifixion of Jesus"),
+    ("glorious", "The Glorious Mysteries", "WoJ1hQTVdSo",
+     "Five mysteries from Jesus's resurrection and ascension into Heaven"),
 ]
 mysteries_html = "\n".join(
-    section(slug, f'<div class="intro"><h2>{title}</h2></div>\n{youtube(video_id, title)}') for slug, title, video_id in MYSTERIES)
+    section(slug, f'<div class="intro"><h2>{title}</h2><p>{text}</p></div>\n{youtube(video_id, title)}') for slug, title, video_id, text in MYSTERIES)
 
-# Placeholder text for now. The US bishops' guide is at https://www.usccb.org/how-to-pray-the-rosary
+# The US bishops' guide is at https://www.usccb.org/how-to-pray-the-rosary
 page("/prayer/rosary/", "The Rosary", f"""<div class="intro">
   <h1>The Rosary</h1>
-  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-  <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+  <p>The Rosary uses a string of beads to organize a series of meditative prayers. Moving around the beads, we meditate on five mysteries from the lives of Jesus and Mary, focusing on one mystery for each set of ten beads (called a "decade").</p>
+  <p>Starting at the Crucifix, we say the Apostles' Creed. We pray the Our Father on the first bead, a Hail Mary on each of the next three, and then a Glory Be. From there, the pattern repeats for each mystery: an Our Father on the stand-alone bead, a Hail Mary on each of the ten beads, and a Glory Be at the end. After the fifth mystery, we close with the Hail, Holy Queen.</p>
+  <p>If you're just learning, the priest in the following videos guides you through the entire Rosary. He explains each mystery and shows your progress as you go.</p>
 </div>
 {mysteries_html}""",
      crumbs=[("Prayer", "/#prayer"), ("The Rosary", "")])
 
-# Every finished litany, in order. Add each new one here.
+# Every finished litany, in order, with the small square picture for its button. Add each new one here.
 LITANIES = [
-    ("litany-of-trust", "Litany of Trust"),
-    ("litany-of-humility", "Litany of Humility"),
-    ("litany-of-chastity", "Litany of Chastity"),
-    ("litany-of-the-saints", "Litany of the Saints"),
+    ("litany-of-trust", "Litany of Trust", "thumb_divine_mercy.jpg"),
+    ("litany-of-humility", "Litany of Humility", "thumb_annunciation.jpg"),
+    ("litany-of-chastity", "Litany of Chastity", "thumb_st_joseph.jpg"),
+    ("litany-of-the-saints", "Litany of the Saints", "thumb_ascension.jpg"),
 ]
 
-litany_tiles = "\n".join("  " + tile(f"/prayer/{slug}/", title) for slug, title in LITANIES)
-page("/prayer/litanies/", "Litanies", f"""<div class="intro"><h1>Litanies</h1></div>
-<div class="tiles one centered">
+litany_tiles = "\n".join("  " + tile(f"/prayer/{slug}/", title, img=img) for slug, title, img in LITANIES)
+page("/prayer/litanies/", "Litanies", f"""<div class="intro">
+  <h1>Litanies</h1>
+  <p>A litany is a prayer of repeated requests. They can be prayed alone or with a call-and-response pattern in a group.</p>
+</div>
+<div class="tiles one">
 {litany_tiles}
 </div>""",
      crumbs=[("Prayer", "/#prayer"), ("Litanies", "")])
@@ -351,7 +401,10 @@ SISTERS_ALT = (
 )
 
 page("/prayer/litany-of-trust/", "Litany of Trust", f"""<div class="intro"><h1>Litany of Trust</h1></div>
-<img class="portrait" src="/assets/img/divine_mercy.jpg" alt="Painting of Jesus with one hand raised in blessing and red and white rays shining from His heart, captioned: Jesus, I trust in You." width="640" height="1218">
+<figure class="portrait">
+  <img src="/assets/img/divine_mercy.jpg" alt="Painting of Jesus with one hand raised in blessing and red and white rays shining from His heart, captioned: Jesus, I trust in You." width="640" height="1218">
+  <figcaption><a href="https://commons.wikimedia.org/wiki/File:Divine_Mercy.jpeg"><span>Hyła,</span> <span>Divine Mercy (1943)</span></a></figcaption>
+</figure>
 <div class="litany">
 {litany("Deliver me, Jesus.", TRUST_DELIVER)}
 </div>
@@ -390,6 +443,10 @@ HUMILITY_GRACE = [
 ]
 
 page("/prayer/litany-of-humility/", "Litany of Humility", f"""<div class="intro"><h1>Litany of Humility</h1></div>
+<figure class="portrait square">
+  <img src="/assets/img/annunciation.jpg" alt="Painting of the Annunciation: Mary kneels with her hands crossed on her chest as the angel Gabriel, holding lilies, points to a dove above" width="1156" height="1152">
+  <figcaption><a href="https://commons.wikimedia.org/wiki/File:Bartolom%C3%A9_Esteban_Murillo_The_Annunciation.jpg"><span>Bartolomé Esteban Murillo,</span> <span>The Annunciation (1680)</span></a></figcaption>
+</figure>
 <div class="litany">
 {petition("O Jesus! meek and humble of heart,", "Hear me.")}
 {litany("Deliver me, Jesus.", HUMILITY_DELIVER)}
@@ -447,6 +504,10 @@ CHASTITY_HELP = [
 chastity_opening = "\n".join(petition(call, response) for call, response in CHASTITY_OPENING)
 
 page("/prayer/litany-of-chastity/", "Litany of Chastity", f"""<div class="intro"><h1>Litany of Chastity</h1></div>
+<figure class="portrait">
+  <img src="/assets/img/st_joseph.jpg" alt="Old print of St. Joseph in a blue and gold robe, holding white lilies, with one angel bringing a flower crown and another holding a church" width="726" height="926">
+  <figcaption><a href="https://loc.getarchive.net/media/the-patriarch-sanct-joseph-our-all-holy-patron-saint-of-the-roman-catholic-85c552"><span>Henry Jerome Schile,</span> <span>The Patriarch Saint Joseph (1870)</span></a></figcaption>
+</figure>
 <div class="litany">
 {chastity_opening}
 {litany("Deliver me, Jesus.", CHASTITY_DELIVER)}
@@ -570,6 +631,10 @@ SAINTS_HEAR = [
 ]
 
 page("/prayer/litany-of-the-saints/", "Litany of the Saints", f"""<div class="intro"><h1>Litany of the Saints</h1></div>
+<figure class="portrait">
+  <img src="/assets/img/ascension.jpg" alt="Old print of the Ascension: Jesus rises into the clouds with his arms open, angels around him and the disciples looking up from below" width="802" height="1100">
+  <figcaption><a href="https://loc.getarchive.net/media/ascension-of-christ-die-himmelfahrt-christi"><span>Friedrich Wilhelm Wehle,</span> <span>Ascension of Christ (1884)</span></a></figcaption>
+</figure>
 <div class="litany">
 {petition("Lord, have mercy on us.", "Christ have mercy on us.")}
 {petition("Lord, have mercy on us. Christ, hear us,", "Christ, graciously hear us.")}
@@ -613,7 +678,7 @@ scripture_section = section("scripture", f"""<div class="intro">
   <h2>Scripture: God talking to us</h2>
   <p>Each day the whole Church reads several passages from Scripture together. The readings change day by day. If you attend Mass daily, you'll hear them all over the course of three years. Outside of the Mass, the practice of <em>lectio divina</em> ("divine reading") provides a way to connect with God through His Word.</p>
 </div>
-{photo_button("https://bible.usccb.org/daily-bible-reading", "daily_readings.jpg", "A medieval Latin missal page with a large blue letter Q and red headings", "0% 50%", "Today's Readings", "Lectionary read by the whole Church each day", dark=True)}
+{photo_button("https://bible.usccb.org/daily-bible-reading", "daily_readings.jpg", "A medieval Latin missal page with a large blue letter Q and red headings", "0% 50%", "Today's Readings", "Scripture passages read by the whole Church each day", dark=True)}
 <div class="tiles one centered">
   {tile("/scripture/lectio-divina/", "Lectio Divina")}
 </div>""")
@@ -626,8 +691,12 @@ LECTIO_STEPS = [
 ]
 lectio_steps = "\n".join(f"  <li><h2><em>{escape(latin)}</em> – {escape(english)}</h2><p>{escape(text, quote=False)}</p></li>" for latin, english, text in LECTIO_STEPS)
 
-page("/scripture/lectio-divina/", "Lectio Divina", f"""<div class="intro">
-  <h1>Lectio Divina</h1>
+page("/scripture/lectio-divina/", "Lectio Divina", f"""<div class="intro"><h1>Lectio Divina</h1></div>
+<figure class="portrait">
+  <img src="/assets/img/st_dominic.jpg" alt="Painting of St. Dominic seated in a white robe and dark cloak, reading an open book with his hand to his chin" width="694" height="960">
+  <figcaption><a href="https://commons.wikimedia.org/wiki/File:Saint_Dominic_(Detail_from_The_Mocking_of_Christ).jpg"><span>Fra Angelico,</span> <span>St. Dominic (1442)</span></a></figcaption>
+</figure>
+<div class="intro">
   <p>Lectio divina is an ancient Christian prayer practice of reading Scripture slowly, meditatively, and personally to listen for and respond to God. Rather than analyzing a passage like an academic study, it treats Scripture as a living conversation.</p>
 </div>
 <ol class="steps">
@@ -638,24 +707,44 @@ page("/scripture/lectio-divina/", "Lectio Divina", f"""<div class="intro">
 # \u00a0 is a space that never breaks across lines, so "St." stays with the name after it.
 SHRINE_NAME = "National Shrine of\u00a0St.\u00a0Francis of\u00a0Assisi"
 JARLATH_NAME = "St.\u00a0Jarlath Parish"
+# On phones this breaks into two lines after "or".
+BECOMING_TITLE = "Becoming\u00a0Catholic\u00a0or Returning to\u00a0the\u00a0Church"
 mass_section = section("mass", f"""<div class="intro"><h2>Join Us for Mass</h2></div>
 {saint_button("church shrine", "https://shrinesf.org/", "sf_shrine_inside.jpg",
               "Inside the National Shrine of St. Francis of Assisi: pews, tall columns and a vaulted ceiling leading to the altar",
               SHRINE_NAME, "San Francisco, CA")}
 {saint_button("church jarlath", "https://saintjarlath.org/", "st_jarlath_nave.jpg",
               "Mass at St. Jarlath Church: a candlelit altar with a crucifix under a stone arch, with green and white banners along the walls",
-              JARLATH_NAME, "Oakland, CA")}""")
+              JARLATH_NAME, "Oakland, CA")}
+<div class="tiles one centered">
+  {tile("/becoming-catholic/", BECOMING_TITLE)}
+</div>""")
+
+page("/becoming-catholic/", "Becoming Catholic or Returning to the Church", """<div class="intro">
+  <h1><span class="keep">Becoming Catholic or</span> <span class="keep">Returning to the Church</span></h1>
+  <p>At Mass we partake of the Body and Blood of Jesus, truly present in the Eucharist. If you aren't Catholic, or have been away from the Church for a while, you are welcome to join us in worship and prayer anytime. Communion is ordinarily for practicing Catholics, but you can remain in your seat and pray, or in many parishes come forward with your arms crossed for a blessing.</p>
+  <p>If you would like to become Catholic, or return to the faith, reach out to any Catholic church or priest. You can find the nearest one to you with the online tool <a href="https://masstimes.org/">Mass Times</a>. For many returning Catholics the first step is simply going to Confession.</p>
+  <p>If you don't hear back or have other questions, you can also contact your local diocese, such as <a href="https://sfarch.org/">The Archdiocese of San Francisco</a> or <a href="https://www.oakdiocese.org/">The Diocese of Oakland</a>.</p>
+</div>""",
+     crumbs=[("Mass", "/#mass"), (BECOMING_TITLE, "")])
+
+other_section = section("other-resources", f"""<div class="intro"><h2>Other Resources</h2></div>
+<div class="tiles one centered">
+  {tile("https://masstimes.org/", "Mass Times", "Find Catholic churches, Mass and Confession times worldwide")}
+  {tile("https://hallow.com/", "The Hallow App", "Tons of top-notch Catholic content if you want more")}
+</div>""")
 
 # The welcome page is one long scroll: the welcome, then each section in this order.
 page("/", "Welcome", f"""<img class="photo" src="/assets/img/friars.jpg" alt="Three Capuchin friars walking down a San Francisco sidewalk" width="1072" height="852">
 <div class="intro">
   <h1>Welcome</h1>
-  <p>We are the Capuchin Family Kitchen, a ministry of the <a href="https://shrinesf.org/">National Shrine of St. Francis of Assisi</a>.</p>
+  <p>We are the Capuchin Family Kitchen, a ministry of the <a href="https://shrinesf.org/">National Shrine of St. Francis of Assisi</a>. This website is a collection of spiritual resources.</p>
 </div>
 {prayer_section}
 {scripture_section}
 {saints_section}
-{mass_section}""")
+{mass_section}
+{other_section}""")
 
 
 def resource_pages():

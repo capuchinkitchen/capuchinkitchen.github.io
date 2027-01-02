@@ -18,8 +18,8 @@ Press Ctrl+C in the terminal window to stop the server.
 
 | URL | Page |
 | --- | --- |
-| `/` | Welcome: one long page with Prayer, Scripture, Saints and Join Us for Mass |
-| `/prayer/rosary/` | The Rosary (placeholder introduction, and a video for each set of mysteries) |
+| `/` | Welcome: one long page with Prayer, Scripture, Saints, Join Us for Mass and Other Resources |
+| `/prayer/rosary/` | The Rosary (an introduction, and a video for each set of mysteries) |
 | `/prayer/litanies/` | Litanies, with a button for each one |
 | `/prayer/litany-of-trust/` | Litany of Trust |
 | `/prayer/litany-of-humility/` | Litany of Humility (with a YouTube video) |
@@ -30,6 +30,7 @@ Press Ctrl+C in the terminal window to stop the server.
 | `/saints/st-maximilian-kolbe/` | St. Maximilian Kolbe: prayer and a link to learn more |
 | `/saints/st-maria-goretti/` | St. Maria Goretti: prayer and a link to learn more |
 | `/saints/st-francis/` | St. Francis of Assisi: prayer and a link to learn more |
+| `/becoming-catholic/` | Becoming Catholic or Returning to the Church |
 | `/resources/` | redirects to `/` |
 | `/r/` | shortcut that redirects to `/resources/`, then `/` |
 
@@ -46,7 +47,8 @@ in `build.py`; set `PUBLISH_RESOURCES = True` there to build them again. Housing
 and Meals are also kept separately, in `UNPUBLISHED_LISTINGS`.
 
 The welcome page is made of sections, put in order at the `page("/", ...)` call in
-`build.py`. Links can jump to one with `/#prayer`, `/#scripture`, `/#saints` or `/#mass`.
+`build.py`. Links can jump to one with `/#prayer`, `/#scripture`, `/#saints`, `/#mass` or
+`/#other-resources`.
 
 Finished litanies are listed in `LITANIES` in `build.py`; the Litanies page links to
 everything in that list.
