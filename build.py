@@ -123,17 +123,18 @@ def photo_button(href, img, alt, pos, title, sub, dark=False):
 </a>"""
 
 
-def saint_button(slug, href, img, alt, name, sub=None, keep=None):
+def saint_button(slug, href, img, alt, name, sub=None, keep=None, arrow=False):
     """A painting on the right that fades into its own background color, with words on the left.
     slug: the CSS class that holds this painting's colors and framing (see assets/site.css).
-    keep: a phrase in the name that should stay on one line."""
+    keep: a phrase in the name that should stay on one line.
+    arrow: show a small arrow just after the name."""
     name_html = escape(name)
     if keep:
         name_html = name_html.replace(escape(keep), f'<span class="keep">{escape(keep)}</span>')
     sub_html = f'<span class="saint-sub">{escape(sub)}</span>' if sub else ""
     return f"""<a class="saint {slug}" href="{href}">
   <img src="/assets/img/{img}" alt="{escape(alt)}">
-  <span class="saint-text"><span class="saint-name">{name_html}</span>{sub_html}</span>
+  <span class="saint-text"><span class="saint-name">{name_html}{ICON["chev"] if arrow else ""}</span>{sub_html}</span>
 </a>"""
 
 
@@ -233,13 +234,13 @@ Amen.
 
 saint_page("st-francis", "St. Francis of Assisi", "St.\u00a0Francis", """
 Saint Francis, you showed us how to surrender everything to God,
-to sacrifice our attachments, fears, and aspirations
+to sacrifice our attachments, fears, and worldly aspirations
 so that—totally empty—we may be filled by Christ.
 
 You joined Jesus in his poverty:
 lacking food, clothing, and a place to lay your head.
 You wished to give your very self to those in need,
-and God filled you with peace, joy, and a profound love.
+and God filled you with peace, joy, and profound love.
 
 Please pray that we too may unite the crosses in our hearts with the cross of Christ
 and bear it forward—humble and endurant—one day at a time.
@@ -300,9 +301,9 @@ prayer_section = section("prayer", f"""<div class="intro">
   <p>There are many ways to talk to God. The Rosary and litanies are two patterns of prayer that have been practiced by Catholics for centuries.</p>
 </div>
 {saint_button("rosary", "/prayer/rosary/", "our_lady_of_rosary.jpg",
-              "Painting of Our Lady of the Rosary in a red dress, holding up rosary beads against a golden sky with cherubs", "The Rosary")}
+              "Painting of Our Lady of the Rosary in a red dress, holding up rosary beads against a golden sky with cherubs", "The Rosary", arrow=True)}
 {saint_button("litanies", "/prayer/litanies/", "st_francis.jpg",
-              "Painting of St. Francis praying in a hooded brown habit, looking up and holding a skull", "Litanies")}""")
+              "Painting of St. Francis praying in a hooded brown habit, looking up and holding a skull", "Litanies", arrow=True)}""")
 
 # Bishop Robert Barron's videos, in the traditional order of the mysteries.
 MYSTERIES = [
@@ -313,7 +314,7 @@ MYSTERIES = [
     ("sorrowful", "The Sorrowful Mysteries", "ry7FbjkN-p0",
      "Five mysteries from the crucifixion of Jesus"),
     ("glorious", "The Glorious Mysteries", "WoJ1hQTVdSo",
-     "Five mysteries from Jesus's resurrection and ascension into Heaven"),
+     "Five mysteries beginning with the resurrection of Jesus"),
 ]
 mysteries_html = "\n".join(
     section(slug, f'<div class="intro"><h2>{title}</h2><p>{text}</p></div>\n{youtube(video_id, title)}') for slug, title, video_id, text in MYSTERIES)

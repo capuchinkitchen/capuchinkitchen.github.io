@@ -216,9 +216,12 @@ main .wrap { display: flex; flex-direction: column; gap: 20px; }
 /* keep the names clear of the altars */
 .saint.shrine .saint-text { max-width: 230px; }
 .saint.jarlath .saint-text { width: 50%; }
+/* A small arrow just after the title. The soft shadow keeps it visible on any picture. */
+.saint .chev { display: inline-block; vertical-align: -3px; color: #fff; filter: drop-shadow(0 0 3px rgba(30,20,15,.9)); }
 /* The Rosary and Litanies: title in the lower left corner */
 .saint.rosary, .saint.litanies { align-items: flex-end; }
 .saint.rosary .saint-text, .saint.litanies .saint-text { padding-bottom: 16px; }
+.saint.rosary .saint-name, .saint.litanies .saint-name { white-space: nowrap; } /* keeps the arrow beside the title */
 /* The Rosary: on phones the picture runs off the right edge, which keeps Mary clear of the title */
 .saint.rosary {
   --bg: linear-gradient(#5a3b2b, #4b311e 55%, #3c2718);
@@ -347,6 +350,7 @@ main .wrap { display: flex; flex-direction: column; gap: 20px; }
   .saint.litanies { --inset: 150px; }
   .saint.church .saint-text { width: 46%; max-width: none; padding-bottom: 26px; }
   .saint.rosary .saint-text, .saint.litanies .saint-text { padding-bottom: 26px; }
+  .saint .chev { width: 28px; height: 28px; vertical-align: -4px; }
   .saint.goretti { --inset: 17px; --dark-to: calc(100% - 234px); --clear-at: calc(100% - 155px); }
   .saint.kolbe { --dark-to: calc(100% - 262px); --clear-at: calc(100% - 158px); }
   .saint-text { width: 58%; padding-left: 36px; }
