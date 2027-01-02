@@ -192,24 +192,25 @@ SAINTS = [
 saints_html = "\n".join(SAINTS)
 saints_section = section("saints", f"""<div class="intro">
   <h2>Saints: Friends and advocates in Heaven</h2>
-  <p>A saint is anyone who is in heaven. The Church formally recognizes some of them through a process called canonization, which gives them the title "St.", but canonization recognizes a saint; it doesn't make one.</p>
+  <p>A saint is anyone who is in heaven. The Church formally recognizes some of them through a process called canonization, which gives them the title "St." But canonization doesn't make someone a saint; it recognizes that they already are one.</p>
   <p>As Catholics, we believe the saints remain connected to us on earth, care about us when we face struggles like the ones they knew, and pray for us. When we pray to a saint, we are asking them to pray to God for us.</p>
 </div>
 {saints_html}""")
 
 
 def saint_page(slug, name, short_name, prayer, learn_more):
-    """A saint's own page: name, picture, prayer and a button to read more.
+    """A saint's own page: name, picture, prayer with its own title, and a button to read more.
     prayer: plain text; line breaks are kept, and a blank line starts a new verse."""
     verses = "\n".join(
         "  <p>" + "".join(f"<span>{escape(line, quote=False)} </span>" for line in verse.splitlines()) + "</p>"
         for verse in prayer.strip().split("\n\n"))
     img, alt, width, height = SAINT_PICTURES[slug]
-    page(f"/saints/{slug}/", name, f"""<div class="intro"><h1>Prayer to {escape(name)}</h1></div>
+    page(f"/saints/{slug}/", name, f"""<div class="intro"><h1>{escape(name)}</h1></div>
 <figure class="portrait">
   <img src="/assets/img/{img}" alt="{escape(alt)}" width="{width}" height="{height}">{SAINT_CAPTIONS.get(slug, "")}
 </figure>
 <div class="verses">
+  <h2>Prayer to {escape(name)}</h2>
 {verses}
 </div>
 <div class="tiles one centered learn-more">
