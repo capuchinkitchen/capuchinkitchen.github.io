@@ -167,7 +167,7 @@ SAINT_PICTURES = {
 # The line under a saint's picture on the saint's page, for the pictures that have one.
 SAINT_CAPTIONS = {
     "st-michael": """
-  <figcaption><a href="https://commons.wikimedia.org/wiki/File:Mikharkhangel.jpg"><span>Saint Catherine's Monastery,</span> <span>Mount Sinai (c 1300)</span></a></figcaption>""",
+  <figcaption><a href="https://commons.wikimedia.org/wiki/File:Mikharkhangel.jpg"><span>Saint Catherine's Monastery,</span> <span>Mount Sinai (13th century)</span></a></figcaption>""",
     "st-francis": """
   <figcaption><span>Fritz Kunz,</span> <span>Saint Francis of Assisi (1908)</span></figcaption>""",
     "st-maximilian-kolbe": """
@@ -339,7 +339,7 @@ LITANIES = [
 litany_tiles = "\n".join("  " + tile(f"/prayer/{slug}/", title, img=img) for slug, title, img in LITANIES)
 page("/prayer/litanies/", "Litanies", f"""<div class="intro">
   <h1>Litanies</h1>
-  <p>A litany is a prayer of repeated requests. They can be prayed alone or with a call-and-response pattern in a group.</p>
+  <p>Litanies are prayers of repeated requests. They can be prayed alone or with a call-and-response pattern in a group.</p>
 </div>
 <div class="tiles one">
 {litany_tiles}
@@ -694,7 +694,7 @@ lectio_steps = "\n".join(f"  <li><h2><em>{escape(latin)}</em> – {escape(englis
 page("/scripture/lectio-divina/", "Lectio Divina", f"""<div class="intro"><h1>Lectio Divina</h1></div>
 <figure class="portrait">
   <img src="/assets/img/st_dominic.jpg" alt="Painting of St. Dominic seated in a white robe and dark cloak, reading an open book with his hand to his chin" width="694" height="960">
-  <figcaption><a href="https://commons.wikimedia.org/wiki/File:Saint_Dominic_(Detail_from_The_Mocking_of_Christ).jpg"><span>Fra Angelico,</span> <span>St. Dominic (1442)</span></a></figcaption>
+  <figcaption><a href="https://commons.wikimedia.org/wiki/File:Saint_Dominic_(Detail_from_The_Mocking_of_Christ).jpg"><span>Fra Angelico,</span> <span>St. Dominic (1441)</span></a></figcaption>
 </figure>
 <div class="intro">
   <p>Lectio divina is an ancient Christian prayer practice of reading Scripture slowly, meditatively, and personally to listen for and respond to God. Rather than analyzing a passage like an academic study, it treats Scripture as a living conversation.</p>
@@ -738,7 +738,7 @@ other_section = section("other-resources", f"""<div class="intro"><h2>Other Reso
 page("/", "Welcome", f"""<img class="photo" src="/assets/img/friars.jpg" alt="Three Capuchin friars walking down a San Francisco sidewalk" width="1072" height="852">
 <div class="intro">
   <h1>Welcome</h1>
-  <p>We are the Capuchin Family Kitchen, a ministry of the <a href="https://shrinesf.org/">National Shrine of St. Francis of Assisi</a>. This website is a collection of spiritual resources.</p>
+  <p>We are the Capuchin Family Kitchen, a ministry of the <a href="https://shrinesf.org/">National Shrine of St. Francis of Assisi</a>. This website is a collection of spiritual resources available for all.</p>
 </div>
 {prayer_section}
 {scripture_section}
