@@ -192,7 +192,7 @@ SAINTS = [
 saints_html = "\n".join(SAINTS)
 saints_section = section("saints", f"""<div class="intro">
   <h2>Saints: Friends and advocates in Heaven</h2>
-  <p>A saint is anyone who is in heaven. The Church formally recognizes some of them through a process called canonization, which gives them the title "St." Canonization recognizes a saint; it doesn't make one.</p>
+  <p>A saint is anyone who is in heaven. The Church formally recognizes some of them through a process called canonization, which gives them the title "St.", but canonization recognizes a saint; it doesn't make one.</p>
   <p>As Catholics, we believe the saints remain connected to us on earth, care about us when we face struggles like the ones they knew, and pray for us. When we pray to a saint, we are asking them to pray to God for us.</p>
 </div>
 {saints_html}""")
@@ -698,7 +698,7 @@ page("/scripture/lectio-divina/", "Lectio Divina", f"""<div class="intro"><h1>Le
   <figcaption><a href="https://commons.wikimedia.org/wiki/File:Saint_Dominic_(Detail_from_The_Mocking_of_Christ).jpg"><span>Fra Angelico,</span> <span>St. Dominic (1441)</span></a></figcaption>
 </figure>
 <div class="intro">
-  <p>Lectio divina is an ancient Christian prayer practice of reading Scripture slowly, meditatively, and personally to listen for and respond to God. Rather than analyzing a passage like an academic study, it treats Scripture as a living conversation.</p>
+  <p>Lectio divina is an ancient practice of reading Scripture slowly, meditatively, and personally to listen for and respond to God. Rather than analyzing a passage like an academic study, it treats Scripture as a living conversation.</p>
 </div>
 <ol class="steps">
 {lectio_steps}
